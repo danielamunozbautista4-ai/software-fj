@@ -1,4 +1,4 @@
-"""Gestor central: mantiene las listas internas y coordina las operaciones."""
+"""Coordina las operaciones con clientes, servicios y reservas."""
 from sistema.cliente import Cliente
 from sistema.excepciones import (
     CalculoError,
@@ -14,7 +14,7 @@ from sistema.servicios import AlquilerEquipo, AsesoriaEspecializada, SalaReunion
 
 
 class GestorSistema:
-    """Guarda clientes, servicios y reservas en listas internas (sin base de datos)."""
+    """Administra los datos del sistema mientras la aplicación está en uso."""
 
     FABRICA_SERVICIOS = {
         "sala": SalaReunion,
@@ -28,7 +28,7 @@ class GestorSistema:
         self._reservas = []
         self._log = obtener_logger()
 
-    # ------------------------------------------------------------------ utilidades
+    # Métodos auxiliares
     @staticmethod
     def _normalizar(identificador) -> str:
         if identificador is None or not str(identificador).strip():
@@ -51,7 +51,7 @@ class GestorSistema:
         if not isinstance(datos, dict):
             raise ValidacionError(f"los datos de {nombre} deben entregarse como diccionario")
 
-    # ------------------------------------------------------------------ clientes
+    # Gestión de clientes
     def registrar_cliente(self, datos: dict) -> Cliente:
         self._exigir_dict(datos, "el cliente")
         try:
@@ -73,7 +73,7 @@ class GestorSistema:
         self._log.info("Cliente %s registrado", cliente.identificador)
         return cliente
 
-    # ------------------------------------------------------------------ servicios
+    # Gestión de servicios
     def crear_servicio(self, tipo: str, datos: dict):
         clase = self.FABRICA_SERVICIOS.get(str(tipo).strip().lower())
         if clase is None:
@@ -102,7 +102,7 @@ class GestorSistema:
         self._log.info("Servicio %s disponible=%s", servicio.identificador, disponible)
         return servicio
 
-    # ------------------------------------------------------------------ reservas
+    # Gestión de reservas
     def crear_reserva(self, identificador, id_cliente, id_servicio, horas) -> Reserva:
         cliente = self._buscar(self._clientes, id_cliente, "cliente")
         servicio = self._buscar(self._servicios, id_servicio, "servicio")
@@ -126,7 +126,7 @@ class GestorSistema:
         reserva = self._buscar(self._reservas, identificador, "reserva")
         return reserva.procesar(impuesto=impuesto, descuento=descuento)
 
-    # ------------------------------------------------------------------ reportes
+    # Reportes del sistema
     def reporte_ingresos(self) -> float:
         procesadas = [r for r in self._reservas if r.estado == PROCESADA]
         if not procesadas:
@@ -141,20 +141,19 @@ class GestorSistema:
             f"reservas={len(self._reservas)}"
         )
 
-    # ------------------------------------------------------------------ red de seguridad
+    # Ejecución segura de operaciones
     def ejecutar_seguro(self, descripcion, funcion, *args, **kwargs):
-        """Ejecuta una operación sin dejar que el programa se caiga.
+        """Ejecuta una operación y devuelve su resultado o el mensaje del error.
 
-        Devuelve (True, resultado) si todo salió bien, o (False, mensaje) si hubo error.
-        Los errores controlados se registran como advertencia; los no previstos
-        se registran con su traza completa.
+        Los errores esperados quedan como advertencias; los inesperados se guardan
+        con su detalle para poder revisarlos.
         """
         try:
             resultado = funcion(*args, **kwargs)
         except SoftwareFJError as error:
             self._log.warning("[%s] Error controlado: %s", descripcion, error)
             return False, str(error)
-        except Exception as error:  # red de seguridad: error no previsto
+        except Exception as error:  # Registra los errores inesperados sin detener el sistema.
             self._log.exception("[%s] Error NO previsto: %r", descripcion, error)
             return False, f"error no previsto: {type(error).__name__}: {error}"
         else:

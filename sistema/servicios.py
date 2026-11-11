@@ -1,7 +1,6 @@
-"""Clase abstracta Servicio y sus especializaciones.
+"""Servicios disponibles y sus reglas de cálculo.
 
-Demuestra herencia, polimorfismo (métodos sobrescritos) y sobrecarga emulada
-de `calcular_costo` mediante parámetros opcionales.
+Cada tipo de servicio valida sus propias condiciones y calcula su costo.
 """
 import math
 from abc import ABC, abstractmethod
@@ -19,7 +18,7 @@ CARGO_LIMPIEZA = 15000.0
 
 
 def validar_horas(horas, maximo=HORAS_MAXIMAS) -> float:
-    """Valida la duración de una reserva en horas."""
+    """Comprueba que la duración esté dentro del límite permitido."""
     if horas is None:
         raise ParametroFaltanteError("la duración en horas es obligatoria")
     if isinstance(horas, bool) or not isinstance(horas, (int, float)):
@@ -46,7 +45,7 @@ def _validar_texto(valor, nombre) -> str:
 
 
 class Servicio(EntidadBase, ABC):
-    """Clase abstracta: define la interfaz común de todos los servicios."""
+    """Define los datos y las operaciones comunes de los servicios."""
 
     def __init__(self, identificador, nombre, tarifa_hora, disponible=True):
         super().__init__(identificador)
@@ -89,24 +88,24 @@ class Servicio(EntidadBase, ABC):
 
     @abstractmethod
     def validar_parametros(self, horas) -> None:
-        """Cada servicio define sus propias reglas de validación."""
+        """Comprueba las reglas de duración propias de cada servicio."""
 
     @abstractmethod
     def costo_base(self, horas) -> float:
-        """Costo antes de impuestos y descuentos (cada servicio lo calcula distinto)."""
+        """Calcula el costo antes de aplicar impuestos o descuentos."""
 
     @abstractmethod
     def describir(self) -> str:
-        """Descripción legible del servicio."""
+        """Devuelve una descripción del servicio."""
 
     def resumen(self) -> str:
         return f"Servicio {self.identificador}: {self.describir()}"
 
     def calcular_costo(self, horas, impuesto=None, descuento=None) -> float:
-        """Sobrecarga emulada (Python no tiene sobrecarga nativa):
-        calcular_costo(h)                  -> costo base
-        calcular_costo(h, impuesto)        -> base + impuesto
-        calcular_costo(h, impuesto, desc.) -> base + impuesto - descuento
+        """Calcula el costo base y, si se indican, aplica impuesto y descuento.
+
+        Los parámetros opcionales permiten usar el método con solo las horas,
+        con horas e impuesto, o con los tres valores.
         """
         self.validar_parametros(horas)
         base = self.costo_base(horas)
@@ -114,7 +113,7 @@ class Servicio(EntidadBase, ABC):
 
     @staticmethod
     def ajustar_costo(base, impuesto=None, descuento=None) -> float:
-        """Aplica impuesto y descuento validando que el resultado sea consistente."""
+        """Aplica impuesto y descuento después de comprobar sus valores."""
         try:
             tasa = 0.0 if impuesto is None else float(impuesto)
             rebaja = 0.0 if descuento is None else float(descuento)
@@ -132,7 +131,7 @@ class Servicio(EntidadBase, ABC):
 
 
 class SalaReunion(Servicio):
-    """Reserva de salas: cobra tarifa por hora más un cargo fijo de limpieza."""
+    """Servicio de sala con cobro por hora y cargo de limpieza."""
 
     def __init__(self, identificador, nombre, tarifa_hora, capacidad, disponible=True):
         super().__init__(identificador, nombre, tarifa_hora, disponible)
@@ -156,7 +155,7 @@ class SalaReunion(Servicio):
 
 
 class AlquilerEquipo(Servicio):
-    """Alquiler de equipos: tarifa por hora multiplicada por unidades."""
+    """Servicio de alquiler de equipos por hora y cantidad de unidades."""
 
     def __init__(self, identificador, nombre, tarifa_hora, tipo_equipo, unidades,
                  disponible=True):
@@ -182,7 +181,7 @@ class AlquilerEquipo(Servicio):
 
 
 class AsesoriaEspecializada(Servicio):
-    """Asesorías: máximo 8 horas y recargo de 10 % cuando superan 4 horas."""
+    """Asesoría con un límite de horas y un recargo para sesiones largas."""
 
     HORAS_MAXIMAS_ASESORIA = 8
     HORAS_RECARGO = 4

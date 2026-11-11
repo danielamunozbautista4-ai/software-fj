@@ -1,12 +1,12 @@
-"""Jerarquía de excepciones personalizadas de Software FJ.
+"""Errores propios del sistema.
 
-Todas heredan de SoftwareFJError, así el programa puede capturar en un solo
-lugar cualquier error controlado propio del sistema.
+Al compartir una clase base, el gestor puede reconocer los errores esperados
+sin confundirlos con fallos inesperados.
 """
 
 
 class SoftwareFJError(Exception):
-    """Excepción base del sistema."""
+    """Error general del sistema."""
 
     codigo = "ERR_GENERAL"
 
@@ -19,42 +19,42 @@ class SoftwareFJError(Exception):
 
 
 class ValidacionError(SoftwareFJError):
-    """Datos con formato, tipo o rango inválido."""
+    """Se recibió un dato con formato, tipo o valor no válido."""
 
     codigo = "ERR_VALIDACION"
 
 
 class ParametroFaltanteError(ValidacionError):
-    """Falta un parámetro obligatorio."""
+    """Falta un dato necesario para completar la operación."""
 
     codigo = "ERR_PARAMETRO_FALTANTE"
 
 
 class OperacionNoPermitidaError(SoftwareFJError):
-    """La operación no es válida para el estado actual del objeto o del sistema."""
+    """La operación no se puede realizar en el estado actual."""
 
     codigo = "ERR_OPERACION_NO_PERMITIDA"
 
 
 class EntidadNoEncontradaError(SoftwareFJError):
-    """No existe un cliente, servicio o reserva con el identificador indicado."""
+    """No se encontró el cliente, servicio o reserva solicitado."""
 
     codigo = "ERR_NO_ENCONTRADO"
 
 
 class ServicioNoDisponibleError(SoftwareFJError):
-    """El servicio existe pero está deshabilitado temporalmente."""
+    """El servicio está registrado, pero no está disponible."""
 
     codigo = "ERR_SERVICIO_NO_DISPONIBLE"
 
 
 class CalculoError(SoftwareFJError):
-    """Un cálculo de costos dio un resultado inconsistente o con valores fuera de rango."""
+    """El cálculo produjo un resultado no válido."""
 
     codigo = "ERR_CALCULO"
 
 
 class ReservaError(SoftwareFJError):
-    """Una reserva no pudo crearse, confirmarse o procesarse."""
+    """No se pudo completar una operación de reserva."""
 
     codigo = "ERR_RESERVA"

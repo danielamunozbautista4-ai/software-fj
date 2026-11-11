@@ -1,1 +1,1 @@
-"""Paquete del sistema integral de Software FJ (clientes, servicios y reservas)."""
+"""Módulos para administrar clientes, servicios y reservas."""

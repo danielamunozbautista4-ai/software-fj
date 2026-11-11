@@ -1,14 +1,13 @@
-"""Clase abstracta base de todas las entidades del sistema."""
+"""Clase base para las entidades del sistema."""
 from abc import ABC, abstractmethod
 
 from sistema.excepciones import ParametroFaltanteError
 
 
 class EntidadBase(ABC):
-    """Abstracción general: todo objeto del negocio tiene un identificador único.
+    """Base común de los objetos que tienen un identificador.
 
-    No se puede instanciar directamente; las clases concretas deben implementar
-    el método abstracto `resumen`.
+    No se crea directamente: cada clase concreta define su propio resumen.
     """
 
     def __init__(self, identificador):
@@ -18,12 +17,12 @@ class EntidadBase(ABC):
 
     @property
     def identificador(self) -> str:
-        """Identificador en mayúsculas, de solo lectura."""
+        """Devuelve el identificador, que no se puede cambiar."""
         return self._identificador
 
     @abstractmethod
     def resumen(self) -> str:
-        """Descripción corta de la entidad (cada subclase la implementa)."""
+        """Devuelve un resumen breve de la entidad."""
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({self._identificador})"
