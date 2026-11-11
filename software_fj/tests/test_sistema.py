@@ -1,4 +1,4 @@
-"""Pruebas de las operaciones principales del sistema."""
+"""Pruebas unitarias de Software FJ. Ejecutar con: python -m unittest"""
 import unittest
 
 from sistema.cliente import Cliente
@@ -25,7 +25,7 @@ class TestCliente(unittest.TestCase):
     def test_email_invalido_lanza_validacion_con_causa(self):
         with self.assertRaises(ValidacionError) as contexto:
             Cliente("c2", "Luis Pérez", "80123456", "luis.correo")
-        # El mensaje permite comprobar que se detectó el formato incorrecto.
+        # Encadenamiento: el error original queda en __cause__ (si aplica)
         self.assertIn("correo", contexto.exception.mensaje)
 
     def test_documento_faltante_es_parametro_faltante(self):
@@ -52,9 +52,9 @@ class TestServicios(unittest.TestCase):
     def test_polimorfismo_costos_distintos(self):
         sala = SalaReunion("S1", "Sala", 50000, 10)
         asesoria = AsesoriaEspecializada("S2", "Asesor", 80000, "Redes")
-        # La sala cobra las horas reservadas y un cargo de limpieza.
+        # Sala: 2h * 50000 + 15000 de limpieza
         self.assertEqual(sala.calcular_costo(2), 115000.0)
-        # Las asesorías de más de cuatro horas tienen un recargo del 10 %.
+        # Asesoría de 5h tiene recargo del 10 %: 5 * 80000 * 1.1
         self.assertEqual(asesoria.calcular_costo(5), 440000.0)
 
     def test_sobrecarga_emulada_con_impuesto_y_descuento(self):

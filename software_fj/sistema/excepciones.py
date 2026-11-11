@@ -1,12 +1,12 @@
-"""Errores propios del sistema.
+"""Jerarquía de excepciones personalizadas de Software FJ.
 
-Al compartir una clase base, el gestor puede reconocer los errores esperados
-sin confundirlos con fallos inesperados.
+Todas heredan de SoftwareFJError, así el programa puede capturar en un solo
+lugar cualquier error controlado propio del sistema.
 """
 
 
 class SoftwareFJError(Exception):
-    """Error general del sistema."""
+    """Excepción base del sistema."""
 
     codigo = "ERR_GENERAL"
 
@@ -19,42 +19,42 @@ class SoftwareFJError(Exception):
 
 
 class ValidacionError(SoftwareFJError):
-    """Se recibió un dato con formato, tipo o valor no válido."""
+    """Datos con formato, tipo o rango inválido."""
 
     codigo = "ERR_VALIDACION"
 
 
 class ParametroFaltanteError(ValidacionError):
-    """Falta un dato necesario para completar la operación."""
+    """Falta un parámetro obligatorio."""
 
     codigo = "ERR_PARAMETRO_FALTANTE"
 
 
 class OperacionNoPermitidaError(SoftwareFJError):
-    """La operación no se puede realizar en el estado actual."""
+    """La operación no es válida para el estado actual del objeto o del sistema."""
 
     codigo = "ERR_OPERACION_NO_PERMITIDA"
 
 
 class EntidadNoEncontradaError(SoftwareFJError):
-    """No se encontró el cliente, servicio o reserva solicitado."""
+    """No existe un cliente, servicio o reserva con el identificador indicado."""
 
     codigo = "ERR_NO_ENCONTRADO"
 
 
 class ServicioNoDisponibleError(SoftwareFJError):
-    """El servicio está registrado, pero no está disponible."""
+    """El servicio existe pero está deshabilitado temporalmente."""
 
     codigo = "ERR_SERVICIO_NO_DISPONIBLE"
 
 
 class CalculoError(SoftwareFJError):
-    """El cálculo produjo un resultado no válido."""
+    """Un cálculo de costos dio un resultado inconsistente o con valores fuera de rango."""
 
     codigo = "ERR_CALCULO"
 
 
 class ReservaError(SoftwareFJError):
-    """No se pudo completar una operación de reserva."""
+    """Una reserva no pudo crearse, confirmarse o procesarse."""
 
     codigo = "ERR_RESERVA"

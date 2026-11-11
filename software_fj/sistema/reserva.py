@@ -1,4 +1,4 @@
-"""Reservas y sus cambios de estado."""
+"""Clase Reserva: integra cliente, servicio, duración y estado."""
 from sistema.cliente import Cliente
 from sistema.entidades import EntidadBase
 from sistema.excepciones import (
@@ -18,7 +18,8 @@ PROCESADA = "PROCESADA"
 
 
 class Reserva(EntidadBase):
-    """Une un cliente con un servicio y controla el estado de la reserva."""
+    """Reserva con ciclo de vida: PENDIENTE -> CONFIRMADA -> PROCESADA,
+    y CANCELADA desde PENDIENTE o CONFIRMADA."""
 
     def __init__(self, identificador, cliente, servicio, horas):
         super().__init__(identificador)
@@ -35,7 +36,7 @@ class Reserva(EntidadBase):
 
         self._cliente = cliente
         self._servicio = servicio
-        self._horas = float(horas)  # El servicio ya comprobó que la duración sea válida.
+        self._horas = float(horas)  # ya validado por el propio servicio
         self._estado = PENDIENTE
         self._costo_total = None
         obtener_logger().info(
@@ -87,7 +88,8 @@ class Reserva(EntidadBase):
         obtener_logger().info("Reserva %s cancelada (%s)", self.identificador, motivo)
 
     def procesar(self, impuesto=None, descuento=None) -> float:
-        """Calcula el costo final de una reserva confirmada."""
+        """Calcula el costo final. Solo las reservas CONFIRMADAS se pueden procesar.
+        Si el cálculo falla, la reserva sigue CONFIRMADA y no se pierde."""
         if self._estado != CONFIRMADA:
             raise OperacionNoPermitidaError(
                 f"solo se procesan reservas confirmadas; {self.identificador} está {self._estado}"

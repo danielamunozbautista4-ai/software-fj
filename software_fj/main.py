@@ -1,13 +1,15 @@
-"""Punto de inicio de la aplicación.
+"""Punto de entrada de Software FJ.
 
-Ejecuta ejemplos de clientes, servicios y reservas. Si alguno falla, el sistema
-lo registra y continúa con el siguiente.
+Simula operaciones completas válidas e inválidas (clientes, servicios y reservas).
+Cada operación se ejecuta a través de `ejecutar_seguro`, así que un error no
+detiene el programa: se registra en logs/eventos_y_errores.log y se continúa.
 """
 from sistema.gestor import GestorSistema
 from sistema.registro import ARCHIVO_LOG, obtener_logger
 
 
-# Cada ejemplo recibe el gestor; algunos muestran errores esperados del sistema.
+# ---------------------------------------------------------------- casos de prueba
+# Cada caso recibe el gestor. Los que deben fallar lo hacen con excepciones propias.
 
 def caso_cliente_valido(g):
     return g.registrar_cliente({
@@ -96,7 +98,7 @@ def caso_reserva_servicio_no_disponible(g):
         g.crear_reserva("R004", "C001", "S003", 2)
         return g.confirmar_reserva("R004")
     finally:
-        g.cambiar_disponibilidad("S003", True)  # Se vuelve a habilitar para los siguientes ejemplos.
+        g.cambiar_disponibilidad("S003", True)  # se restaura para los casos siguientes
 
 
 def caso_procesar_sin_confirmar(g):
@@ -105,13 +107,13 @@ def caso_procesar_sin_confirmar(g):
 
 
 def caso_cancelar_reserva_procesada(g):
-    return g.cancelar_reserva("R001")  # Esta reserva ya se procesó en el ejemplo anterior.
+    return g.cancelar_reserva("R001")  # R001 ya fue procesada en el caso exitoso
 
 
 def caso_calculo_inconsistente(g):
     g.crear_reserva("R006", "C001", "S005", 2)
     g.confirmar_reserva("R006")
-    return g.procesar_reserva("R006", impuesto=0.19, descuento=1.5)  # El descuento supera el 100 %.
+    return g.procesar_reserva("R006", impuesto=0.19, descuento=1.5)  # descuento > 100 %
 
 
 def caso_cancelar_reserva_pendiente(g):
@@ -120,7 +122,7 @@ def caso_cancelar_reserva_pendiente(g):
 
 
 def caso_error_no_previsto(g):
-    # Comprueba que un error inesperado no interrumpa los demás ejemplos.
+    # Simula un fallo de programación no previsto; el programa debe seguir activo.
     return 1 / 0
 
 

@@ -1,7 +1,7 @@
-"""Registro de los eventos y errores del sistema.
+"""Registro de eventos y errores en archivo de log.
 
-Los datos de clientes, servicios y reservas se mantienen en memoria; este
-archivo solo guarda el registro de lo que ocurre.
+El archivo se usa únicamente para registrar eventos y errores; la información
+del negocio vive en objetos y listas (no hay base de datos).
 """
 import logging
 import os
@@ -15,7 +15,7 @@ NOMBRE_LOGGER = "software_fj"
 
 
 def obtener_logger() -> logging.Logger:
-    """Prepara el registro la primera vez y devuelve el logger."""
+    """Devuelve el logger del sistema y lo configura solo la primera vez."""
     logger = logging.getLogger(NOMBRE_LOGGER)
     if logger.handlers:
         return logger
@@ -29,7 +29,7 @@ def obtener_logger() -> logging.Logger:
         manejador = logging.FileHandler(ARCHIVO_LOG, encoding="utf-8")
         origen = ARCHIVO_LOG
     except OSError as error:
-        # Si no se puede abrir el archivo, mostramos el registro en la consola.
+        # Plan B: si no se puede escribir el archivo, el registro va a la consola.
         manejador = logging.StreamHandler(sys.stderr)
         origen = f"consola (no se pudo abrir el archivo: {error})"
 

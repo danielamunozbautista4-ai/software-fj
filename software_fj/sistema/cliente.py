@@ -1,4 +1,4 @@
-"""Datos y validaciones de los clientes."""
+"""Clase Cliente con validaciones robustas y datos personales encapsulados."""
 import re
 
 from sistema.entidades import EntidadBase
@@ -13,7 +13,7 @@ def _validar_nombre(nombre) -> str:
     if not isinstance(nombre, str):
         raise ValidacionError("el nombre debe ser texto")
     limpio = nombre.strip()
-    # Se aceptan letras con tilde y espacios, pero no números ni símbolos.
+    # Solo letras (incluye tildes y ñ) y espacios; mínimo 3 caracteres.
     if len(limpio) < 3 or not all(c.isalpha() or c.isspace() for c in limpio):
         raise ValidacionError("el nombre debe tener al menos 3 letras y no contener números")
     return limpio.title()
@@ -39,7 +39,7 @@ def _validar_email(email) -> str:
 
 def _validar_telefono(telefono) -> str:
     if telefono is None or not str(telefono).strip():
-        return ""  # El teléfono no es obligatorio.
+        return ""  # el teléfono es opcional
     texto = str(telefono).strip().replace(" ", "")
     if texto.startswith("+"):
         texto = texto[1:]
@@ -49,7 +49,8 @@ def _validar_telefono(telefono) -> str:
 
 
 class Cliente(EntidadBase):
-    """Representa a un cliente y protege sus datos con validaciones."""
+    """Cliente del sistema. Sus datos personales son privados y solo se
+    modifican mediante métodos que validan antes de asignar."""
 
     def __init__(self, identificador, nombre, documento, email, telefono=""):
         super().__init__(identificador)
@@ -59,7 +60,7 @@ class Cliente(EntidadBase):
             self._email = _validar_email(email)
             self._telefono = _validar_telefono(telefono)
         except ValidacionError as error:
-            # Conserva el error original para poder consultar qué falló.
+            # Encadenamiento: se conserva el error original en __cause__.
             raise type(error)(
                 f"cliente {self.identificador} inválido: {error.mensaje}"
             ) from error
@@ -81,7 +82,8 @@ class Cliente(EntidadBase):
         return self._telefono
 
     def actualizar_contacto(self, email=None, telefono=None) -> None:
-        """Actualiza el correo y el teléfono solo si ambos datos son válidos."""
+        """Actualiza el contacto de forma atómica: si algún dato es inválido,
+        no se modifica ninguno de los dos."""
         nuevo_email = _validar_email(email) if email is not None else self._email
         nuevo_telefono = (
             _validar_telefono(telefono) if telefono is not None else self._telefono
